@@ -61,13 +61,12 @@ namespace Magicite
 
         public TextAsset ToAsset()
         {
-            string output = String.Empty;
+            StringBuilder output = new StringBuilder();
             foreach (KeyValuePair<string, string> kvp in entries)
             {
-                output += kvp.Key + "\t";
-                output += kvp.Value + "\r\n";
+                output.Append(kvp.Key).Append('\t').Append(kvp.Value).Append("\r\n");
             }
-            return new TextAsset(output) { name = Name };
+            return new TextAsset(output.ToString()) { name = Name };
         }
 
         public void MergeAsset(PartialAsset asset)
