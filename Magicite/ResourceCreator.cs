@@ -322,6 +322,7 @@ namespace Magicite
             if (OurFiles != null)
             {
                 //kinda assuming it'll return null if the data is wrong
+                var directories = Directory.GetDirectories(ImportDirectory);
                 foreach (Il2CppSystem.Collections.Generic.KeyValuePair<string, Il2CppSystem.Collections.Generic.Dictionary<string, string>> group in OurFiles)
                 {
                     //EntryPoint.Logger.LogInfo(group.Key);
@@ -335,7 +336,6 @@ namespace Magicite
                             //EntryPoint.Logger.LogInfo(kvp.value);
                             //adding a directory check here, just to further prevent failure
                             //especially while GameObjects cannot be added yet
-                            var directories = Directory.GetDirectories(ImportDirectory);
                             //EntryPoint.Logger.LogInfo(Path.GetDirectoryName(Path.Combine(ImportDirectory, group.key, kvp.value)));
                             if (true)
                             {
