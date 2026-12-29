@@ -397,6 +397,15 @@ namespace Magicite
                                             PartialAssets.Add(Path.GetFileNameWithoutExtension(file), asset);
                                         }
                                         file = "PartialAsset" + ext;
+                                        string otherAddress = GetOtherStoreAddress(group.key, kvp.key);
+                                        if (otherAddress != null)
+                                        {
+                                            OurFilePaths[otherAddress] = file;
+                                            if (resourceManager.completeAssetDic.ContainsKey(otherAddress))
+                                            {
+                                                resourceManager.completeAssetDic[otherAddress] = LoadAsset(file, otherAddress, ext, resourceManager.completeAssetDic[otherAddress]);
+                                            }
+                                        }
                                     }
                                     if (ext != String.Empty)
                                     {
@@ -451,6 +460,18 @@ namespace Magicite
             }
         
     }
+        /// <summary>
+        /// The Steam version reads its text from the group "message", the Microsoft Store version from "message_xbox".
+        /// For a text file made for the version that is not running, the address of the same file in the running one.
+        /// </summary>
+        private static string GetOtherStoreAddress(string group, string key)
+        {
+            string other = group == "message" ? "message_xbox" : group == "message_xbox" ? "message" : null;
+            if (other == null || pathMatch.ContainsKey(other) == false || pathMatch[other].ContainsKey(key) == false) return null;
+            //the mods have this file for the running version as well, no need to guess
+            if (OurFiles.ContainsKey(other) && OurFiles[other].ContainsKey(key)) return null;
+            return pathMatch[other][key];
+        }
         public void AddFiles()
         {
             GenOurFiles();

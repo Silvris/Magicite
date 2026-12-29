@@ -6,6 +6,12 @@ A BepInEx plugin for the FINAL FANTASY PIXEL REMASTERS that allows for the loadi
 2. Extract all files into the main Final Fantasy Pixel Remaster folder.
 3. Run the game to generate the configuration file located in BepInEx/config labeled "silvris.magicite.conf". Also create the "/StreamingAssets/Magicite" directory if it does not already exist, and place any Magicite mods within this folder. Each Magicite mod should have its own designated named folder that contains the contents.
 
+## Microsoft Store (Xbox app) version
+Magicite also works with the Microsoft Store version of the games. The differences are:
+* The main game folder is the "Content" folder of the game, for example "C:\XboxGames\FINAL FANTASY\Content".
+* Start the game from the Xbox app or the Start menu, the .exe cannot be started directly.
+* The game reads its text from the "message_xbox" group (Assets/GameAssets/Serial/Data/MessageXbox) instead of "message". Magicite applies the text files of a mod for one version to the other version as well, unless the mods have that file for both.
+
 # Creating Mods for Magicite:
 Each file within the Pixel Remasters is given a "group" entry and then a full path to the file. 
 Magicite reads each folder within the mod directory as it's own group, and reads json files within the "keys" directory within each folder. 
