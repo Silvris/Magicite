@@ -92,6 +92,15 @@ namespace Magicite
             //EntryPoint.Logger.LogInfo(fullPath);
             //EntryPoint.Logger.LogInfo(ext);
             //EntryPoint.Logger.LogInfo(originalAsset == null);
+            if (originalAsset == null && fullPath == "PartialAsset" + ext && PartialAssets.ContainsKey(Path.GetFileName(addressName)))
+            {
+                //the game has no such file to merge into, so the rows from the mods are the whole file
+                string newName = Path.GetFileName(addressName);
+                TextAsset newText = PartialAssets[newName].ToAsset();
+                OutputPartials[newName] = PartialAssets[newName];
+                newText.hideFlags = HideFlags.HideAndDontSave;
+                return newText;
+            }
             switch (ext)
             {
                 case ".csv":

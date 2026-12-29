@@ -34,7 +34,8 @@ namespace Magicite
                         if (__instance.completeAssetDic.ContainsKey(addressName))
                         {
                             //EntryPoint.Logger.LogInfo("ContainsKey");
-                            if (!knownAssets.Contains(__instance.completeAssetDic[addressName].Cast<UnityEngine.Object>().GetInstanceID()))
+                            //an address the game has no file for is an empty entry here
+                            if (__instance.completeAssetDic[addressName] == null || !knownAssets.Contains(__instance.completeAssetDic[addressName].Cast<UnityEngine.Object>().GetInstanceID()))
                             {
                                 //EntryPoint.Logger.LogInfo("!KnownAssets");
                                 UnityEngine.Object asset = ResourceCreator.LoadAsset(filePath, addressName, Path.GetExtension(filePath), __instance.completeAssetDic[addressName]);
