@@ -55,6 +55,17 @@ A partial asset can be created by reducing the file to only the field row (for .
 
 Do note that for collisions within partial assets, the game will use whatever file is loaded last to decide each parameter.
 
+# Mods with their own plugin
+A mod that only works together with its own BepInEx plugin can keep its Magicite files next to that plugin, outside of the "/StreamingAssets/Magicite" directory. The folder has the same layout as any other Magicite mod. The plugin tells Magicite about it in its Load function:
+
+```csharp
+[BepInDependency("silvris.magicite")]
+...
+Magicite.ResourceCreator.AddModFolder(Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "MyMod"));
+```
+
+This way the files are only loaded when the plugin is.
+
 # Examples
 A set of [example mods](https://drive.google.com/drive/folders/10SN6KzV-_SJOqW6tCNYx6uenyI4K0saY?usp=sharing) for FINAL FANTASY III/V using Magicite. They can be used for understanding the structure needed for a mod.
 
