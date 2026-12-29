@@ -112,8 +112,14 @@ namespace Magicite
             JsonDict baseFile = new JsonDict();
             foreach (string file in Directory.GetFiles(path))
             {
-                baseFile.MergeDict(FromJson(file));
-
+                try
+                {
+                    baseFile.MergeDict(FromJson(file));
+                }
+                catch (Exception ex)
+                {
+                    EntryPoint.Logger.LogError((object)$"Skipped keys file \"{file}\": {ex.Message}");
+                }
             }
             //EntryPoint.Logger.LogInfo(group);
             return baseFile;

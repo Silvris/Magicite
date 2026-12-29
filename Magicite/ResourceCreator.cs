@@ -74,8 +74,8 @@ namespace Magicite
 
                     if (ImportDirectory != String.Empty || ImportDirectory != null)
                     {
+                        isDisabled = true; //before AddFiles, so a failure is logged once and not on every frame
                         AddFiles();
-                        isDisabled = true;
                     }
                     else
                     {
@@ -105,7 +105,16 @@ namespace Magicite
                         {
                             CSVData partialData = (CSVData)PartialAssets[name];
                             CSVData baseData = new CSVData(name, text);
-                            baseData.MergeAsset(partialData);
+                            try
+                            {
+                                baseData.MergeAsset(partialData);
+                            }
+                            catch (Exception ex)
+                            {
+                                //keep the game's own table, or its loading never finishes
+                                EntryPoint.Logger.LogError((object)$"Skipped the mod rows for \"{addressName}\": {ex.Message}");
+                                return text;
+                            }
                             TextAsset t = baseData.ToAsset();
                             //EntryPoint.Logger.LogInfo(t.text);
                             if (!OutputPartials.ContainsKey(name)) OutputPartials.Add(name, baseData);
@@ -382,14 +391,28 @@ namespace Magicite
                                         else asset = new TXTData(Path.GetFileNameWithoutExtension(file));
                                         foreach(string pfile in files)
                                         {
-                                            asset.MergeData(new TextAsset(File.ReadAllText(pfile)));
+                                            try
+                                            {
+                                                asset.MergeData(new TextAsset(File.ReadAllText(pfile)));
+                                            }
+                                            catch (Exception ex)
+                                            {
+                                                EntryPoint.Logger.LogError((object)$"Skipped \"{pfile}\": {ex.Message}");
+                                            }
                                         }
                                         string key = Path.GetFileNameWithoutExtension(file);
                                         //EntryPoint.Logger.LogInfo(PartialAssets.ContainsKey(Path.GetFileNameWithoutExtension(file)));
                                         if (PartialAssets.ContainsKey(Path.GetFileNameWithoutExtension(file)))
                                         {
 
-                                            PartialAssets[Path.GetFileNameWithoutExtension(file)].MergeAsset(asset);
+                                            try
+                                            {
+                                                PartialAssets[Path.GetFileNameWithoutExtension(file)].MergeAsset(asset);
+                                            }
+                                            catch (Exception ex)
+                                            {
+                                                EntryPoint.Logger.LogError((object)$"Skipped \"{file}\": {ex.Message}");
+                                            }
                                         }
                                         else 
                                         { 
@@ -400,7 +423,7 @@ namespace Magicite
                                     }
                                     if (ext != String.Empty)
                                     {
-                                        OurFilePaths.Add(kvp.value,file);
+                                        OurFilePaths[kvp.value] = file; //two keys may name the same address
                                         //EntryPoint.Logger.LogInfo(file);
                                         if (resourceManager.completeAssetDic.ContainsKey(kvp.value))
                                         {

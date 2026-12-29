@@ -66,7 +66,7 @@ namespace Magicite
                     {
                         if (lines[i].Replace("\r","") != key)
                         {
-                            throw new InvalidOperationException();
+                            throw new InvalidOperationException($"Incorrect key - Expected:{key} Found:{lines[i].Replace("\r", "")}");
                         }
                     }
                     else
