@@ -74,8 +74,8 @@ namespace Magicite
 
                     if (ImportDirectory != String.Empty || ImportDirectory != null)
                     {
+                        isDisabled = true; //before AddFiles, so a failure is logged once and not on every frame
                         AddFiles();
-                        isDisabled = true;
                     }
                     else
                     {
@@ -105,7 +105,7 @@ namespace Magicite
                         {
                             CSVData partialData = (CSVData)PartialAssets[name];
                             CSVData baseData = new CSVData(name, text);
-                            baseData.MergeAsset(partialData);
+                            baseData.MergeMods(partialData);
                             TextAsset t = baseData.ToAsset();
                             //EntryPoint.Logger.LogInfo(t.text);
                             if (!OutputPartials.ContainsKey(name)) OutputPartials.Add(name, baseData);
@@ -378,18 +378,39 @@ namespace Magicite
                                     {
                                         //partials
                                         PartialAsset asset;
-                                        if (ext == ".csv") asset = new CSVData(Path.GetFileNameWithoutExtension(file));
+                                        PartialAsset earlier = PartialAssets.ContainsKey(Path.GetFileNameWithoutExtension(file)) ? PartialAssets[Path.GetFileNameWithoutExtension(file)] : null;
+                                        //another group may have brought the same table already: add to its rows, whatever their headers
+                                        if (ext == ".csv" && earlier is CSVData) asset = earlier;
+                                        else if (ext == ".csv") asset = new CSVData(Path.GetFileNameWithoutExtension(file));
                                         else asset = new TXTData(Path.GetFileNameWithoutExtension(file));
                                         foreach(string pfile in files)
                                         {
-                                            asset.MergeData(new TextAsset(File.ReadAllText(pfile)));
+                                            try
+                                            {
+                                                asset.MergeData(new TextAsset(File.ReadAllText(pfile)) { name = pfile });
+                                            }
+                                            catch (Exception ex)
+                                            {
+                                                EntryPoint.Logger.LogError((object)$"Skipped \"{pfile}\": {ex.Message}");
+                                            }
                                         }
                                         string key = Path.GetFileNameWithoutExtension(file);
                                         //EntryPoint.Logger.LogInfo(PartialAssets.ContainsKey(Path.GetFileNameWithoutExtension(file)));
-                                        if (PartialAssets.ContainsKey(Path.GetFileNameWithoutExtension(file)))
+                                        if (asset == earlier)
+                                        {
+                                            //its rows are in already
+                                        }
+                                        else if (earlier != null)
                                         {
 
-                                            PartialAssets[Path.GetFileNameWithoutExtension(file)].MergeAsset(asset);
+                                            try
+                                            {
+                                                PartialAssets[Path.GetFileNameWithoutExtension(file)].MergeAsset(asset);
+                                            }
+                                            catch (Exception ex)
+                                            {
+                                                EntryPoint.Logger.LogError((object)$"Skipped \"{file}\": {ex.Message}");
+                                            }
                                         }
                                         else 
                                         { 
@@ -400,7 +421,7 @@ namespace Magicite
                                     }
                                     if (ext != String.Empty)
                                     {
-                                        OurFilePaths.Add(kvp.value,file);
+                                        OurFilePaths[kvp.value] = file; //two keys may name the same address
                                         //EntryPoint.Logger.LogInfo(file);
                                         if (resourceManager.completeAssetDic.ContainsKey(kvp.value))
                                         {

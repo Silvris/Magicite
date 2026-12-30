@@ -14,6 +14,10 @@ namespace Magicite
         public Dictionary<string, string> entries;
         public static Regex RegexTarget = new Regex("(\\d+) *,([\\s\\S]+)");
         public string key = "";
+        //the mod files these rows came from, and the rows of files with another header:
+        //only the game's own table can tell which header is the right one
+        public List<string> files = new List<string>();
+        public List<CSVData> others = new List<CSVData>();
 
         public CSVData(string name, TextAsset asset)
         {
@@ -62,17 +66,26 @@ namespace Magicite
             {
                 if (i == 0)
                 {
+                    string header = lines[i].Replace("\r", "");
                     if(key != String.Empty)
                     {
-                        if (lines[i].Replace("\r","") != key)
+                        if (header != key)
                         {
-                            throw new InvalidOperationException();
+                            CSVData other = others.Find(o => o.key == header);
+                            if (other == null)
+                            {
+                                other = new CSVData(Name);
+                                others.Add(other);
+                            }
+                            other.MergeData(asset);
+                            return;
                         }
                     }
                     else
                     {
-                        key = lines[i].Replace("\r", "");
+                        key = header;
                     }
+                    files.Add(asset.name);
                 }
                 else
                 {
@@ -90,6 +103,23 @@ namespace Magicite
                 output += kvp.Value + "\r\n";
             }
             return new TextAsset(output) { name = Name };
+        }
+        //merges the mods' rows into the game's own table, and names the files that don't fit it
+        public void MergeMods(CSVData mods)
+        {
+            List<CSVData> all = new List<CSVData>(mods.others);
+            all.Insert(0, mods);
+            foreach (CSVData part in all)
+            {
+                if (part.key == key)
+                {
+                    MergeAsset(part);
+                }
+                else
+                {
+                    EntryPoint.Logger.LogError((object)$"Skipped \"{string.Join("\", \"", part.files)}\": Incorrect key - Expected:{key} Found:{part.key}");
+                }
+            }
         }
         public void MergeAsset(PartialAsset asset)
         {
