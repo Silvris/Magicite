@@ -66,7 +66,7 @@ Magicite can export the assets from a Pixel Remaster in the format it expects to
   
 Note: By default, Magicite does not export to the same folder as it imports, as the folder structure is incorrect for importing. It is not recommended to load the entire game's assets through Magicite, as it adds unnecessary processing load onto the game. Exporting is completely optional and only for individuals who want to create mods for Magicite or to extract the game files for other uses.
   
-**WARNING: For Final Fantasy 1, 2, 3, and 4, loading a map directly from Magicite export will cause the game to hang. This is because these games include unnecessary sprite information for their maps that Magicite will try to load from. After exporting, it is recommended to remove the .spritedata from all map files. Final Fantasy 5 and 6 do not exhibit this issue, as they do not contain the unnecessary sprite information.**
+**WARNING: For Final Fantasy 1, 2, 3, and 4, loading a map that was exported with Magicite 2.2.0 or earlier will cause the game to hang. This is because those versions also export unnecessary sprite information for the maps, which Magicite will then try to load from. Remove the .spritedata from all map files (the Map_ and number folders in Assets/GameAssets/Serial/Res/Map) in such an export. Final Fantasy 5 and 6 do not exhibit this issue, as they do not contain the unnecessary sprite information.**
   
 # To-do List
 * Implement GameObject serialization

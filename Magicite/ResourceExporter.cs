@@ -4,6 +4,7 @@ using System;
 using Il2CppSystem.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using UnityEngine;
 using System.IO;
@@ -146,7 +147,8 @@ namespace Magicite
 
                             String extension = GetFileExtension(assetPath);
                             String type = GetAssetType(asset);
-                            if (type == "UnityEngine.Texture2D")
+                            //maps draw their tiles from a Texture2D, a .spritedata next to one makes the map hang when imported
+                            if (type == "UnityEngine.Texture2D" && !Regex.IsMatch(assetPath, "/Serial/Res/Map/Map_[0-9]"))
                             {
                                 AsyncSpriteExport spr = new AsyncSpriteExport(assetPath, assetGroup);
                                 spriteExports.Add(spr);
