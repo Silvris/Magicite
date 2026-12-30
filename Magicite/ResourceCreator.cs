@@ -105,16 +105,7 @@ namespace Magicite
                         {
                             CSVData partialData = (CSVData)PartialAssets[name];
                             CSVData baseData = new CSVData(name, text);
-                            try
-                            {
-                                baseData.MergeAsset(partialData);
-                            }
-                            catch (Exception ex)
-                            {
-                                //keep the game's own table, or its loading never finishes
-                                EntryPoint.Logger.LogError((object)$"Skipped the mod rows for \"{addressName}\": {ex.Message}");
-                                return text;
-                            }
+                            baseData.MergeMods(partialData);
                             TextAsset t = baseData.ToAsset();
                             //EntryPoint.Logger.LogInfo(t.text);
                             if (!OutputPartials.ContainsKey(name)) OutputPartials.Add(name, baseData);
@@ -393,7 +384,7 @@ namespace Magicite
                                         {
                                             try
                                             {
-                                                asset.MergeData(new TextAsset(File.ReadAllText(pfile)));
+                                                asset.MergeData(new TextAsset(File.ReadAllText(pfile)) { name = pfile });
                                             }
                                             catch (Exception ex)
                                             {
