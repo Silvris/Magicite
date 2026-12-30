@@ -17,9 +17,8 @@ namespace Magicite
         {
             try
             {
-                GameObject background = __instance.AccessorBackGround;
-                if (background == null) return;
-                foreach (SpriteRenderer renderer in background.GetComponentsInChildren<SpriteRenderer>(true))
+                //not AccessorBackGround: that is the quad the Sprite is filmed onto, and has no Sprite itself
+                foreach (SpriteRenderer renderer in __instance.GetComponentsInChildren<SpriteRenderer>(true))
                 {
                     if (renderer.sprite == null) continue;
                     string address = FindAddress(renderer.sprite.name);
