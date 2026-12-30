@@ -26,6 +26,11 @@ namespace Magicite
                 if (!isPartial)
                 {
                     //EntryPoint.Logger.LogInfo($"filePath:{filePath}");
+                    //the game loads an address it has no file for as an empty entry, so drop that and add ours below
+                    if (__instance.completeAssetDic.ContainsKey(addressName) && __instance.completeAssetDic[addressName] == null)
+                    {
+                        __instance.completeAssetDic.Remove(addressName);
+                    }
                     if (__instance.completeAssetDic.ContainsKey(addressName))
                     {
                         if (!knownAssets.Contains(__instance.completeAssetDic[addressName].Cast<UnityEngine.Object>().GetInstanceID()))
