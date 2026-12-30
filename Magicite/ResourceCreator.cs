@@ -378,7 +378,10 @@ namespace Magicite
                                     {
                                         //partials
                                         PartialAsset asset;
-                                        if (ext == ".csv") asset = new CSVData(Path.GetFileNameWithoutExtension(file));
+                                        PartialAsset earlier = PartialAssets.ContainsKey(Path.GetFileNameWithoutExtension(file)) ? PartialAssets[Path.GetFileNameWithoutExtension(file)] : null;
+                                        //another group may have brought the same table already: add to its rows, whatever their headers
+                                        if (ext == ".csv" && earlier is CSVData) asset = earlier;
+                                        else if (ext == ".csv") asset = new CSVData(Path.GetFileNameWithoutExtension(file));
                                         else asset = new TXTData(Path.GetFileNameWithoutExtension(file));
                                         foreach(string pfile in files)
                                         {
@@ -393,7 +396,11 @@ namespace Magicite
                                         }
                                         string key = Path.GetFileNameWithoutExtension(file);
                                         //EntryPoint.Logger.LogInfo(PartialAssets.ContainsKey(Path.GetFileNameWithoutExtension(file)));
-                                        if (PartialAssets.ContainsKey(Path.GetFileNameWithoutExtension(file)))
+                                        if (asset == earlier)
+                                        {
+                                            //its rows are in already
+                                        }
+                                        else if (earlier != null)
                                         {
 
                                             try
