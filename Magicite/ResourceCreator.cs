@@ -23,6 +23,8 @@ namespace Magicite
         public static System.Collections.Generic.Dictionary<String,String> OurFilePaths { get; set; }
         public static System.Collections.Generic.Dictionary<String,PartialAsset> PartialAssets { get; set; }
         public static System.Collections.Generic.Dictionary<String, PartialAsset> OutputPartials { get; set; }
+        //mod folders outside of the import directory, see AddModFolder
+        public static System.Collections.Generic.List<string> ExtraModFolders { get; } = new System.Collections.Generic.List<string>();
         private bool isDisabled = false;
         public ResourceCreator(IntPtr ptr) : base(ptr)
         {
@@ -85,6 +87,20 @@ namespace Magicite
                 }
             }
 
+        }
+        /// <summary>
+        /// For plugins: also load the mod in this folder, which has the same layout as a mod folder in the import directory.
+        /// Call it from the plugin's Load, as the files are looked up once when the game has started.
+        /// </summary>
+        public static void AddModFolder(string path)
+        {
+            path = Path.GetFullPath(path);
+            if (!Directory.Exists(path))
+            {
+                EntryPoint.Logger.LogError((object)$"Mod folder \"{path}\" does not exist!");
+                return;
+            }
+            if (!ExtraModFolders.Contains(path)) ExtraModFolders.Add(path);
         }
         public static UnityEngine.Object? LoadAsset(string fullPath, string addressName, string ext, Il2CppSystem.Object originalAsset)
         {
@@ -258,6 +274,7 @@ namespace Magicite
                 {
                     mods.Add(m);
                 }
+                mods.AddRange(ExtraModFolders);
             }
             catch (Exception ex)
             {
@@ -340,7 +357,7 @@ namespace Magicite
                             if (true)
                             {
                                 System.Collections.Generic.List<string> files = new System.Collections.Generic.List<string>();
-                                foreach(string dir in directories)
+                                foreach(string dir in directories.Concat(ExtraModFolders))
                                 {
                                     if (Directory.Exists(Path.Combine(ImportDirectory, dir, group.key, Path.GetDirectoryName(kvp.value))))
                                     {
